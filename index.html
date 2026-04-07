@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Para Eli - Mi Universo</title>
+    <style>
+        :root {
+            --fucsia: #ff007f;
+            --fucsia-bright: #ff5eab;
+            --gold: #ffcc00;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            background-color: #000;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            display: flex; justify-content: center; align-items: center;
+            height: 100vh; overflow: hidden;
+        }
+
+        /* Contenedor con borde de neón sutil */
+        .android-container {
+            width: 360px;
+            height: 720px;
+            background-color: #050505;
+            border-radius: 40px;
+            box-shadow: 0 0 40px rgba(255, 0, 127, 0.2), inset 0 0 20px rgba(255, 0, 127, 0.1);
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            border: 4px solid #1a1a1a;
+        }
+
+        .app-bar {
+            background: linear-gradient(90deg, var(--fucsia), #800040);
+            color: white;
+            padding: 25px 20px;
+            font-size: 22px;
+            font-weight: bold;
+            letter-spacing: 3px;
+            z-index: 10;
+            text-shadow: 0 2px 10px rgba(0,0,0,0.3);
+        }
+
+        canvas { position: absolute; top: 0; left: 0; z-index: 1; pointer-events: none; }
+
+        .app-content {
+            flex: 1;
+            padding: 40px 25px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            z-index: 2;
+            text-align: center;
+            justify-content: space-around;
+        }
+
+        h1 {
+            font-size: 2.6rem;
+            color: white;
+            font-weight: 800;
+            line-height: 1.1;
+            text-shadow: 0 0 20px var(--fucsia), 0 0 40px var(--fucsia);
+            animation: floatText 3s ease-in-out infinite;
+        }
+
+        @keyframes floatText {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        .card {
+            background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(10px);
+            width: 100%;
+            border-radius: 25px;
+            padding: 30px 20px;
+            border: 1px solid rgba(255, 0, 127, 0.4);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+        }
+
+        .quote {
+            font-size: 1.35rem;
+            color: #ffffff;
+            font-style: italic;
+            line-height: 1.6;
+            font-weight: 500;
+        }
+
+        .btn-action {
+            background: linear-gradient(45deg, var(--fucsia), #ff4db8);
+            color: white;
+            padding: 22px 25px;
+            border-radius: 40px;
+            text-decoration: none;
+            font-weight: bold;
+            text-transform: uppercase;
+            font-size: 0.95rem;
+            box-shadow: 0 0 20px rgba(255, 0, 127, 0.6);
+            width: 100%;
+            transition: 0.3s;
+            z-index: 5;
+        }
+
+        .btn-action:hover { box-shadow: 0 0 40px var(--fucsia); transform: scale(1.02); }
+
+        .footer-tag {
+            font-size: 1.15rem;
+            color: var(--fucsia-bright);
+            font-weight: 700;
+            text-shadow: 0 0 15px var(--fucsia);
+        }
+    </style>
+</head>
+<body onload="animate()" onclick="crearMagia(event)">
+
+    <div class="android-container">
+        <div class="app-bar">Para mi Eli ✨</div>
+        
+        <canvas id="magicCanvas"></canvas>
+        
+        <div class="app-content">
+            <h1>Eres un ser brillante de luz eterna</h1>
+
+            <div class="card">
+                <p class="quote">
+                    "Ese día en el parque me di cuenta lo niña y hermosa que eres, no me arrepiento de nuestra cita."
+                </p>
+            </div>
+
+            <a href="https://youtube.com" 
+               target="_blank" class="btn-action">
+               🌹 Nació el amor más grande del planeta
+            </a>
+            
+            <p class="footer-tag">Te cuidaré como quisiera que me cuides</p>
+        </div>
+    </div>
+
+    <script>
+        const canvas = document.getElementById('magicCanvas');
+        const ctx = canvas.getContext('2d');
+        canvas.width = 360; canvas.height = 720;
+        let particles = [];
+        const items = ["❤", "🌹", "Eli", "✨"];
+
+        class Particle {
+            constructor(x, y, isExplosion = false) {
+                this.x = x || Math.random() * canvas.width;
+                this.y = y || canvas.height + 20;
+                this.text = items[Math.floor(Math.random() * items.length)];
+                this.size = this.text === "Eli" ? 20 : Math.random() * 15 + 14;
+                this.speedX = isExplosion ? (Math.random() - 0.5) * 10 : (Math.random() - 0.5) * 1.5;
+                this.speedY = isExplosion ? (Math.random() - 0.5) * 10 : -(Math.random() * 2.5 + 1);
+                this.opacity = 1;
+                this.glow = isExplosion ? 20 : 5;
+            }
+            update() { 
+                this.x += this.speedX; 
+                this.y += this.speedY; 
+                this.opacity -= 0.006; 
+            }
+            draw() {
+                ctx.save(); 
+                ctx.globalAlpha = this.opacity;
+                ctx.shadowBlur = this.glow;
+                
+                if(this.text === "Eli") {
+                    ctx.fillStyle = "#ffd700";
+                    ctx.shadowColor = "#ffd700";
+                } else if(this.text === "🌹") {
+                    ctx.fillStyle = "#ff0040";
+                    ctx.shadowColor = "#ff0040";
+                } else if(this.text === "✨") {
+                    ctx.fillStyle = "#fff";
+                    ctx.shadowColor = "#fff";
+                } else {
+                    ctx.fillStyle = "#ff85a2";
+                    ctx.shadowColor = "#ff85a2";
+                }
+
+                ctx.font = `bold ${this.size}px Arial`;
+                ctx.fillText(this.text, this.x, this.y); 
+                ctx.restore();
+            }
+        }
+
+        function animate() {
+            ctx.clearRect(0,0, canvas.width, canvas.height);
+            // Dibujar fondo de estrellas fijas muy tenues
+            ctx.fillStyle = "rgba(255,255,255,0.05)";
+            for(let i=0; i<20; i++) {
+                ctx.fillRect(Math.random()*canvas.width, Math.random()*canvas.height, 1, 1);
+            }
+
+            particles.forEach((p, i) => {
+                p.update(); p.draw();
+                if (p.opacity <= 0) {
+                    if (!p.speedX.toString().includes('10')) { // Solo respawn si no es explosión
+                         particles[i] = new Particle();
+                    } else {
+                         particles.splice(i, 1);
+                    }
+                }
+            });
+            requestAnimationFrame(animate);
+        }
+
+        function crearMagia(e) {
+            const rect = canvas.getBoundingClientRect();
+            const x = e.clientX - rect.left; const y = e.clientY - rect.top;
+            for(let i=0; i<15; i++) particles.push(new Particle(x, y, true));
+        }
+
+        for(let i=0; i<40; i++) {
+            let p = new Particle();
+            p.y = Math.random() * canvas.height;
+            particles.push(p);
+        }
+    </script>
+</body>
+</html>
